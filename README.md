@@ -1,5 +1,13 @@
 # Recognition Null Kernel Engine (RNKE)
 
+<!-- RELATIONAL_INTELLIGENCE:START -->
+## Flagship AI research — Relational Intelligence
+
+**Recognize what is being claimed before committing to an answer.** The canonical [Relational Intelligence implementation and research record](https://github.com/Parveen117/Recognition-Kernel-Framework/blob/main/applications/external_benchmarks/RELATIONAL_INTELLIGENCE.md) integrates typed grammatical relations inspired by Pāṇini, four-state evidence recognition inspired by Nāgārjuna, scoped inference and replayable proof records.
+
+[Run the dependency-free demonstration](https://github.com/Parveen117/Recognition-Kernel-Framework/blob/main/README.md#flagship-research-relational-intelligence--recognition-before-commitment) from a clone of Recognition-Kernel-Framework. HANS: 28,556 of 28,799 covered cases correct with supplied parses; ProofWriter OWA: 9,192 of 9,192 sampled structured query labels matched. Raw-language CREPE and XNLI diagnostics expose unresolved extraction/grounding and coverage limitations. These are scoped research results, not evidence of unrestricted hallucination elimination or self-learning.
+<!-- RELATIONAL_INTELLIGENCE:END -->
+
 <!-- latest-research-navigation:start -->
 **Latest programme updates for every reader and AI reviewer:** [Publications: latest research, falsifiable predictions and certificates](https://github.com/Parveen117/Publications/blob/main/README.md) · [Framework: applications and implementation](https://github.com/Parveen117/Recognition-Kernel-Framework/blob/main/README.md) · [All 18 public repositories, roles and clone commands](https://github.com/Parveen117/Recognition-Kernel-Framework/blob/main/PUBLIC_REPOSITORY_MAP.md) · [AI reading guide](https://github.com/Parveen117/Recognition-Kernel-Framework/blob/main/AI_RESEARCH_GUIDE.md).
 
