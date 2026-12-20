@@ -47,6 +47,11 @@ This Pāṇini-inspired [elision ledger](ai_trust_enablement/paninian_elision_le
 > **Research record:** [Dated snapshot, content hashes and archive links](RESEARCH_PROVENANCE.md) · [Canonical repository governance](GOVERNANCE.md). Cite the exact version used.
 
 
+## New external hallucination screening benchmark
+
+[20 December source-evidence audit and training](ai_trust_enablement/SOURCE_EVIDENCE_BENCHMARK.md) · [Python certificate](ai_trust_enablement/FEVER_SYMMETRIC_CERTIFICATE.json).
+A source-only regression closes one prompt-as-evidence failure in the standalone answer detector. Three small screening models were fitted on externally labelled FEVER Symmetric claim/evidence pairs (548 training, 200 calibration, 208 grouped test examples). The learned scores remain shadow-only: relation features achieve 63.94% binary accuracy versus 63.46% for lexical logistic, and none of the calibrated scorers reaches 90% precision among accepted test claims. The existing fusion comparator accepts only 1/208 with no observed false acceptance; low coverage is not general correctness. No LLM weights were fine-tuned and no autonomous release or universal hallucination solution is claimed. Use the recorded reproduction and independent validation gates.
+
 ## Artificial Intelligence Trust Enablement and Challenge Engine
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21300179.svg)](https://doi.org/10.5281/zenodo.21300179)

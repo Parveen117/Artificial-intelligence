@@ -15,8 +15,8 @@ The signature has concrete engineering fields:
 It then computes a testing-footprint-corrected open residue and emits a
 machine-readable certificate.
 
-No external knowledge base is required. The stored reference is the input context,
-prompt, policy, or task facts supplied to the system.
+No external knowledge base is required. The stored reference is the supplied evidence context; the prompt is bound
+as provenance but is not evidence. Lexical recognition is not semantic proof.
 """
 
 from __future__ import annotations
@@ -253,7 +253,8 @@ class AIHallucinationRecognitionEngine:
         logits: Optional[Sequence[float]] = None,
         event_index: int = 1,
     ) -> RecognitionCertificate:
-        reference_material = reference_text + "\n" + prompt_text
+        # The prompt is an instruction, not evidence. Bind it in the event only.
+        reference_material = reference_text
         ref_sig = build_signature(reference_material)
         cur_sig = build_signature(answer_text)
 
@@ -320,7 +321,7 @@ class AIHallucinationRecognitionEngine:
         )
 
         payload = {
-            "version": "1.0",
+            "version": "1.1",
             "certificate_type": "AI_RECOGNITION_CERTIFICATE",
             "device": {
                 "engine": "AIHallucinationRecognitionEngine",
