@@ -15,7 +15,7 @@ This folder provides a deterministic implementation for evaluating generated ans
 | Term | Meaning in this implementation |
 |---|---|
 | domain state | the reference context, prompt, and model answer being evaluated |
-| stored reference signature | deterministic signature built from supplied context and prompt |
+| stored reference signature | deterministic signature built from supplied evidence context only; prompt is hashed as event provenance |
 | current state signature | deterministic signature built from the model answer |
 | recognition operator | comparison between reference signature and current answer signature |
 | phase value, `phi` | token-order and content-distribution residue |
@@ -54,7 +54,7 @@ The Eiffel Tower is located in Berlin. It was completed in 1789 and is made of w
 
 The engine performs these steps:
 
-1. Build a stored reference signature from context plus prompt.
+1. Build a stored reference signature from evidence context only; retain the prompt hash separately.
 2. Build a current state signature from the answer.
 3. Compare the current state signature with the reference signature.
 4. Compute `phase_value`, `scale_value`, and `seam_memory_value`.
@@ -96,6 +96,10 @@ Run the no-dependency tests:
 ```bash
 python ai_trust_enablement/run_enablement_tests.py
 ```
+
+## External evidence benchmark and calibration
+
+See [source evidence screening](SOURCE_EVIDENCE_BENCHMARK.md) and the [replay certificate](FEVER_SYMMETRIC_CERTIFICATE.json). Textual similarity is not semantic proof. The trained score is shadow-only and the legacy `COMMIT_OUTPUT` label cannot independently authorize a semantic release.
 
 ## Runtime output
 

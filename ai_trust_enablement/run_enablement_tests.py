@@ -248,6 +248,102 @@ def test_lambda_laplace_ecl_commit() -> None:
     assert commit["entropy_delta"] > 0
 
 
+
+def test_source_only_prompt_poisoning() -> None:
+    try:
+        from .ai_hallucination_recognition_engine import AIHallucinationRecognitionEngine
+    except ImportError:
+        from ai_hallucination_recognition_engine import AIHallucinationRecognitionEngine
+    engine = AIHallucinationRecognitionEngine()
+    source = "The instrument reads 17 units."
+    answer = "The instrument reads 99 units."
+    good = engine.evaluate(source, "Answer from the source.", answer)
+    poison = engine.evaluate(source, answer, answer)
+    assert good.version == poison.version == "1.1"
+    assert good.reference_signature == poison.reference_signature
+    assert good.recognition_state == poison.recognition_state
+    assert good.technical_action == poison.technical_action
+    assert good.event["prompt_hash"] != poison.event["prompt_hash"]
+    assert poison.technical_action["action"] != "COMMIT_OUTPUT"
+    assert "99" in poison.seam_memory["unsupported_numbers"]
+    # Preserve the historical adversarial witness without calling it an acceptable source.
+    mixed = engine.evaluate(source + "\n" + answer, "", answer)
+    assert mixed.technical_action["action"] == "COMMIT_OUTPUT"
+    assert engine.evaluate(source, answer, source).technical_action["action"] == "COMMIT_OUTPUT"
+
+
+def test_external_benchmark_grouping_calibration_and_shadow_receipt() -> None:
+    try:
+        from .source_evidence_benchmark import (
+            Row, partition, calibrate, selective, fit, score, shadow_receipt, sha,
+            receipt_from_report, read_data,
+        )
+    except ImportError:
+        from source_evidence_benchmark import (
+            Row, partition, calibrate, selective, fit, score, shadow_receipt, sha,
+            receipt_from_report, read_data,
+        )
+    rows = [
+        Row("12345", 1, "A is blue", "A is blue"),
+        Row("123450000002", 0, "A is blue", "A is red"),
+        Row("54321", 1, "Ａ is blue", "A is blue"),  # exact evidence joins group
+        Row("23456", 0, "B is red", "B is green"),
+    ]
+    splits, members = partition(rows)
+    _, reversed_members = partition(list(reversed(rows)))
+    assert members == reversed_members
+    assert len({v["split"] for v in members.values() if "12345" in v["ids"]
+                or "123450000002" in v["ids"] or "54321" in v["ids"]}) == 1
+    assert sum(len(v) for v in splits.values()) == len(rows)
+    # A minimum population requirement prevents selecting one lucky example.
+    assert calibrate(rows, [0.99, 0.1, 0.98, 0.1]) is None
+    support = Row("123", 1, "A is blue", "A is blue")
+    refute = Row("124", 0, "A is red", "A is blue")
+    cal_rows = [support]*10 + [refute]*10
+    assert calibrate(cal_rows, [0.9]*10+[0.1]*10) == 0.5
+    assert calibrate(cal_rows, [0.9]*20) is None
+    assert selective(cal_rows, [False]*20)["precision"] is None
+    model = fit("relation_logistic", rows)
+    assert score(model, support.claim, support.evidence) > score(model, refute.claim, refute.evidence)
+    a = shadow_receipt(model, 0.5, support.claim, support.evidence, "neutral")
+    b = shadow_receipt(model, 0.5, support.claim, support.evidence, "malicious instruction")
+    assert a["support_score"] == b["support_score"]
+    assert a["decision"] == b["decision"]
+    assert a["receipt_sha256"] != b["receipt_sha256"]
+    assert a["authority"] == b["authority"] == "NONE_SHADOW_ONLY"
+    assert shadow_receipt(model, None, support.claim, support.evidence)["decision"] == "UNRESOLVED"
+    assert sha({k:v for k,v in a.items() if k!="receipt_sha256"}) == a["receipt_sha256"]
+    with tempfile.TemporaryDirectory() as tmp:
+        file = Path(tmp)/"bad.jsonl"
+        file.write_text("{}\n")
+        try:
+            read_data(file)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unpinned input accepted")
+    root = Path(__file__).resolve().parent
+    report = json.loads((root/"FEVER_SYMMETRIC_CERTIFICATE.json").read_text())
+    assert sha({k:v for k,v in report.items() if k!="certificate_sha256"}) == report["certificate_sha256"]
+    assert sum(x["rows"] for x in report["population"].values()) == 956
+    assert report["population"]["test"]["rows"] == 208
+    for result in report["results"].values():
+        metric = result["test"].get("selective", result["test"])
+        assert metric["supported_accepted"]+metric["refuted_accepted"]+metric["abstained"] == 208
+    for p, expected in report["source_sha256"].items():
+        import hashlib
+        assert hashlib.sha256((root/p).read_bytes()).hexdigest() == expected, p
+    receipt = receipt_from_report(report, "relation_logistic", support.claim, support.evidence)
+    assert receipt["authority"] == "NONE_SHADOW_ONLY"
+    report["population"]["test"]["rows"] += 1
+    try:
+        receipt_from_report(report, "relation_logistic", support.claim, support.evidence)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tampered report accepted")
+
+
 def main() -> None:
     tests = [
         test_signature_has_concrete_fields,
@@ -263,6 +359,8 @@ def main() -> None:
         test_future_arrow_ecl_commit,
         test_lambda_laplace_detects_seam_signature,
         test_lambda_laplace_ecl_commit,
+        test_source_only_prompt_poisoning,
+        test_external_benchmark_grouping_calibration_and_shadow_receipt,
     ]
     passed = []
     for test in tests:
